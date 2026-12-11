@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chia tiền cầu lông CLB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: thủ quỹ CLB vui vẻ, số rõ ràng, không rườm rà
+   IDEA: mặt sân cầu lông + bảng điểm: kết quả chia tiền hiện như tỉ số
+   PICTURE: máy tính chia tiền nằm trên nền sân xanh kẻ vạch trắng, số tiền/người thật to
+   COLOUR and TYPE: xanh thảm sân, vạch trắng, đỏ đế cầu làm nhấn; Barlow Condensed + Be Vietnam Pro
+   LAYOUT: dải sân có máy tính, rồi lịch sử buổi, cặp bảng xếp hạng, bảng thành viên */
+:root{color-scheme:light dark;--bg:light-dark(#eef1ee,#0c1411);--ink:light-dark(#14201a,#e6eee8);--mut:light-dark(#5b6a62,#93a39a);--pan:light-dark(#fff,#15201b);--ln:light-dark(#d9e0db,#25332c);--court:light-dark(#1d6b4f,#0f3a2b);--cork:#e0512b;--ok:light-dark(#1d6b4f,#5cc493);--board:#10231b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,.big,.num{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px);margin:0}h2{font-size:34px;margin:0 0 16px}
+.court{background:var(--court);color:#fff;position:relative;overflow:hidden}
+.court::before,.court::after{content:"";position:absolute;pointer-events:none;border:2px solid rgba(255,255,255,.28)}
+.court::before{inset:14px max(2.5vw,8px)}.court::after{top:14px;bottom:14px;left:50%;border-width:0 0 0 2px}
+.court .in{position:relative;z-index:1}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.pill{font-size:13px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:0;min-height:32px}
+.calc{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--pan);color:var(--ink);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.25);overflow:hidden}
+.form{padding:22px;display:grid;gap:14px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;min-height:44px;width:100%}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--cork);outline-offset:2px}
+button,select{font:inherit;font-size:15px;min-height:44px;border-radius:8px;cursor:pointer}
+button{border:1px solid var(--ln);background:var(--pan);color:var(--ink);padding:0 14px}
+select{border:1px solid var(--ln);background:var(--pan);color:var(--ink);padding:0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:99px;padding:0 14px;min-height:40px}
+.chip.on{background:var(--court);border-color:var(--court);color:#fff}
+.add{display:flex;gap:8px}.add input{flex:1}
+.res{background:var(--board);color:#fff;padding:22px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.res .lbl{font-size:13px;color:#9fc4b2}
+.big{font-size:clamp(52px,7vw,84px);color:#fff;white-space:nowrap}
+.res dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0;font-size:14px}.res dd{margin:0;text-align:right;white-space:nowrap}
+.go{background:var(--cork);border-color:var(--cork);color:#fff;font-weight:600;width:100%}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:-4px 0 18px;color:var(--mut)}.sum b{color:var(--ink)}
+.ses{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:16px;display:grid;gap:12px;margin-bottom:12px}
+.sh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.sh b{font-size:17px}.sh span{color:var(--mut);font-size:14px}.sh .num{margin-left:auto;font-size:28px;white-space:nowrap}
+.pay{border-radius:99px;min-height:36px;padding:0 12px;font-size:14px;border-color:var(--cork);color:var(--cork)}
+.pay.ok{background:var(--ok);border-color:var(--ok);color:var(--pan)}
+.sa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mut)}.sa .sp{flex:1}
+.sa button{min-height:36px;font-size:14px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.lb{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:18px}
+.lb h3{margin:0 0 12px;font-size:18px}
+.lb ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lb li{display:grid;grid-template-columns:28px minmax(0,7em) 1fr auto;gap:10px;align-items:center}
+.rk{font-family:"Barlow Condensed";font-weight:700;font-size:22px;color:var(--mut)}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.bar{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--court);border-radius:5px}
+.lazy .bar i{background:var(--cork)}
+.ct{font-size:14px;white-space:nowrap;text-align:right}
+table{width:100%;border-collapse:collapse;background:var(--pan);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--ln);text-align:left}th{font-size:13px;color:var(--mut);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}.debt{color:var(--cork);font-weight:600}
+td input{min-height:40px;background:transparent;border-color:transparent}td input:hover{border-color:var(--ln)}
+.empty{color:var(--mut);padding:18px;border:1px dashed var(--ln);border-radius:12px;text-align:center}
+.hd{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}.hd h2{margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--board);color:#fff;padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100vw - 32px)}
+.toast.show{display:flex}.toast button{min-height:36px;background:transparent;color:#ffd2c4;border-color:#ffd2c4}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+@media(prefers-reduced-motion:no-preference){.big{transition:color .3s}.big.bump{color:#ffd2c4}}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--ln);padding-inline:12px}.sh .num{margin-left:0;width:100%}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band court"><div class="in">
+  <div class="top"><h1>Chia tiền cầu lông CLB</h1><div class="row"><span class="pill" id="mode">Đang kết nối…</span><button class="pill" id="login" hidden>Đăng nhập để sửa</button></div></div>
+  <div class="calc">
+    <form class="form" id="form">
+      <div class="f">
+        <label>Ngày đánh<input type="date" id="date" required></label>
+        <label>Tiền sân (đ)<input type="number" id="court" inputmode="numeric" min="0" step="1000" placeholder="300000"></label>
+        <label>Số quả cầu<input type="number" id="sq" inputmode="numeric" min="0" step="1" placeholder="6"></label>
+        <label>Giá 1 quả (đ)<input type="number" id="sp" inputmode="numeric" min="0" step="1000" placeholder="25000"></label>
+        <label>Chi khác (nước, gửi xe…)<input type="number" id="other" inputmode="numeric" min="0" step="1000" placeholder="0"></label>
+        <label>Số khách vãng lai<input type="number" id="guests" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+      </div>
+      <div><label style="margin-bottom:6px">Thành viên đi hôm nay (bấm để chọn)</label><div class="chips" id="chips"></div></div>
+      <div class="add"><input id="newName" placeholder="Tên thành viên mới" autocomplete="off"><button type="button" id="addM">Thêm</button></div>
+    </form>
+    <div class="res">
+      <div><div class="lbl">Mỗi người đóng</div><div class="big" id="per">0đ</div></div>
+      <dl id="brk"></dl>
+      <div class="row"><button class="go" id="save" type="submit" form="form">Lưu buổi này</button><button type="button" id="cancel" hidden style="background:transparent;color:#fff;border-color:#9fc4b2;width:100%">Huỷ sửa</button></div>
+    </div>
+  </div>
+  <p class="note" style="color:#cfe3d8">Tiền mỗi người được làm tròn lên 1.000đ; phần dư cho vào quỹ. Khách vãng lai được tính vào chia tiền nhưng không vào bảng xếp hạng.</p>
+</div></header>
+
+<section class="band"><div class="in">
+  <div class="hd"><h2>Các buổi đã đánh</h2></div>
+  <div class="sum" id="sum"></div>
+  <div id="list"></div>
+  <button id="more" hidden>Xem tất cả buổi</button>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd"><h2>Bảng xếp hạng chuyên cần</h2>
+    <select id="period" aria-label="Khoảng thời gian"><option value="month">Tháng này</option><option value="90">3 tháng gần nhất</option><option value="all">Từ trước tới nay</option></select></div>
+  <div class="duo"><div class="lb"><h3>Chăm đi đánh nhất</h3><ol id="top"></ol></div><div class="lb lazy"><h3>Đi ít nhất</h3><ol id="low"></ol></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd"><h2>Thành viên & công nợ</h2></div>
+  <div id="mwrap"></div>
+  <p class="note">Bấm vào tên để đổi tên. Xoá thành viên không xoá các buổi họ đã đi.</p>
+</div></section>
+
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" hidden>Hoàn tác</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+/* ===== DÁN firebaseConfig CỦA BẠN VÀO ĐÂY (Firebase console → Project settings → Your apps → Web) =====
+   Để null thì trang chỉ lưu trên trình duyệt đang mở. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDDVdOKhEO4inzc-gLyqZesuqbV3-oxgpk",
+  authDomain: "cau-long-clb.firebaseapp.com",
+  projectId: "cau-long-clb",
+  storageBucket: "cau-long-clb.firebasestorage.app",
+  messagingSenderId: "144333334647",
+  appId: "1:144333334647:web:e641197e3dc2e3aada7e72"
+};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=n=>Math.round(n||0).toLocaleString('vi-VN')+'đ';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>['CN','T2','T3','T4','T5','T6','T7'][pd(s).getDay()]+' · '+s.split('-').reverse().join('/');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>Math.max(0,Number(v)||0);
+const total=s=>num(s.court)+num(s.sq)*num(s.sp)+num(s.other);
+const heads=s=>(s.att||[]).length+num(s.guests);
+const perHead=s=>heads(s)?Math.ceil(total(s)/heads(s)/1000)*1000:0;
+console.assert(perHead({court:300000,sq:6,sp:25000,att:['a','b','c'],guests:6})===50000&&perHead({court:100000,att:['a','b','c']})===34000,'perHead');
+
+const S={members:[],sessions:[]};
+const LK='cauLongClb.v1';
+let db=null,showAll=false,editId=null,att=new Set();
+const nameOf=id=>S.members.find(m=>m.id===id)?.name??'(đã xoá)';
+const byName=(a,b)=>a.name.localeCompare(b.name,'vi');
+const failMsg=e=>e?.code==='permission-denied'?'Chỉ thủ quỹ đăng nhập mới sửa được':'Không lưu được, kiểm tra mạng';
+
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');S.members=o.members||[];S.sessions=o.sessions||[]}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){toast('Trình duyệt không cho lưu dữ liệu')}}
+async function put(c,o){
+  if(db){try{await db.doc(c+'/'+o.id).set(o);return true}catch(e){toast(failMsg(e));return false}}
+  const a=S[c],i=a.findIndex(x=>x.id===o.id);i<0?a.push(o):a[i]=o;saveLocal();render();return true;
+}
+async function del(c,id){
+  if(db){try{await db.doc(c+'/'+id).delete();return true}catch(e){toast(failMsg(e));return false}}
+  S[c]=S[c].filter(x=>x.id!==id);saveLocal();render();return true;
+}
+
+let tt;
+function toast(msg,undo){$('#tmsg').textContent=msg;const u=$('#undo');u.hidden=!undo;u.onclick=()=>{undo();$('#toast').classList.remove('show')};$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),undo?7000:3500)}
+
+/* ---------- form ---------- */
+const F=['date','court','sq','sp','other','guests'];
+const formVal=()=>({date:$('#date').value,court:num($('#court').value),sq:num($('#sq').value),sp:num($('#sp').value),other:num($('#other').value),guests:num($('#guests').value),att:[...att]});
+function resetForm(){
+  editId=null;att=new Set();
+  const last=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  $('#date').value=ymd(new Date());$('#court').value=last?.court||'';$('#sq').value='';$('#sp').value=last?.sp||'';$('#other').value='';$('#guests').value='';
+  $('#save').textContent='Lưu buổi này';$('#cancel').hidden=true;renderForm();
+}
+function renderForm(){
+  const ms=[...S.members].sort(byName);
+  $('#chips').innerHTML=ms.length?ms.map(m=>`<button type="button" class="chip${att.has(m.id)?' on':''}" data-m="${esc(m.id)}" aria-pressed="${att.has(m.id)}">${esc(m.name)}</button>`).join(''):'<span class="note" style="margin:0">Chưa có thành viên. Thêm tên ở ô bên dưới.</span>';
+  const s=formVal(),p=perHead(s),n=heads(s),t=total(s);
+  const el=$('#per');if(el.textContent!==vnd(p)){el.textContent=vnd(p);el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),300)}
+  $('#brk').innerHTML=`<dt>Tiền sân</dt><dd>${vnd(s.court)}</dd><dt>Cầu ${s.sq} × ${vnd(s.sp)}</dt><dd>${vnd(s.sq*s.sp)}</dd><dt>Chi khác</dt><dd>${vnd(s.other)}</dd><dt><b>Tổng / ${n} người</b></dt><dd><b>${vnd(t)}</b></dd>${n?`<dt>Dư vào quỹ</dt><dd>${vnd(p*n-t)}</dd>`:''}`;
+  $('#save').disabled=!(n&&t&&s.date);
+}
+F.forEach(k=>$('#'+k).addEventListener('input',renderForm));
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const id=b.dataset.m;att.has(id)?att.delete(id):att.add(id);renderForm()});
+async function addMember(){
+  const name=$('#newName').value.trim();if(!name)return;
+  if(S.members.some(m=>m.name.toLowerCase()===name.toLowerCase()))return toast('Đã có thành viên tên này');
+  const m={id:uid(),name,created:Date.now()};
+  if(await put('members',m)){att.add(m.id);$('#newName').value='';renderForm()}
+}
+$('#addM').onclick=addMember;
+$('#newName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMember()}});
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();const v=formVal();if($('#save').disabled)return;
+  const old=S.sessions.find(x=>x.id===editId);
+  const s={...v,id:editId||uid(),paid:(old?.paid||[]).filter(id=>att.has(id)),created:old?.created||Date.now()};
+  if(await put('sessions',s)){toast(editId?'Đã cập nhật buổi '+fmtD(s.date):'Đã lưu buổi '+fmtD(s.date));resetForm()}
+});
+$('#cancel').onclick=resetForm;
+
+/* ---------- sessions ---------- */
+const sorted=()=>[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
+function msgFor(s){
+  const p=perHead(s),unpaid=s.att.filter(id=>!(s.paid||[]).includes(id)).map(nameOf);
+  return `Cầu lông ${fmtD(s.date)}\nSân ${vnd(s.court)} + cầu ${s.sq}×${vnd(s.sp)}${s.other?' + khác '+vnd(s.other):''} = ${vnd(total(s))}\n${heads(s)} người${s.guests?` (${s.guests} khách)`:''} → mỗi người ${vnd(p)}\nĐi: ${s.att.map(nameOf).join(', ')}\n${unpaid.length?'Chưa đóng: '+unpaid.join(', '):'Đã thu đủ'}`;
+}
+function renderSessions(){
+  const all=sorted(),list=showAll?all:all.slice(0,8);
+  $('#more').hidden=showAll||all.length<=8;
+  $('#list').innerHTML=list.length?list.map(s=>{
+    const paid=s.paid||[],p=perHead(s);
+    return `<article class="ses" data-s="${esc(s.id)}">
+      <div class="sh"><b>${fmtD(s.date)}</b><span>${vnd(total(s))} · ${heads(s)} người${s.guests?` (${s.guests} khách)`:''}</span><span class="num">${vnd(p)}<small style="font-size:.55em;color:var(--mut)"> /người</small></span></div>
+      <div class="chips">${s.att.map(id=>`<button class="pay${paid.includes(id)?' ok':''}" data-p="${esc(id)}" aria-pressed="${paid.includes(id)}" title="Bấm để đánh dấu đã/chưa đóng">${paid.includes(id)?'✓ ':''}${esc(nameOf(id))}</button>`).join('')}</div>
+      <div class="sa"><span class="sp">Đã thu ${paid.length}/${s.att.length} thành viên · còn ${vnd((s.att.length-paid.length)*p)}</span><button data-a="copy">Sao chép tin nhắn</button><button data-a="edit">Sửa</button><button data-a="del">Xoá</button></div>
+    </article>`}).join(''):'<div class="empty">Chưa có buổi nào. Chọn người đi ở trên rồi bấm “Lưu buổi này”.</div>';
+  const owed=S.sessions.reduce((a,s)=>a+(s.att.length-(s.paid||[]).length)*perHead(s),0);
+  const spent=S.sessions.reduce((a,s)=>a+total(s),0);
+  $('#sum').innerHTML=`<span>Số buổi: <b>${S.sessions.length}</b></span><span>Tổng chi: <b>${vnd(spent)}</b></span><span>Còn phải thu: <b class="${owed?'debt':''}">${vnd(owed)}</b></span>`;
+}
+$('#more').onclick=()=>{showAll=true;renderSessions()};
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);return true}catch(e){
+    const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();return ok;
+  }
+}
+$('#list').addEventListener('click',async e=>{
+  const card=e.target.closest('[data-s]');if(!card)return;
+  const s=S.sessions.find(x=>x.id===card.dataset.s);if(!s)return;
+  const pb=e.target.closest('[data-p]'),a=e.target.closest('[data-a]')?.dataset.a;
+  if(pb){const id=pb.dataset.p,paid=new Set(s.paid||[]);paid.has(id)?paid.delete(id):paid.add(id);put('sessions',{...s,paid:[...paid]});return}
+  if(a==='copy')toast(await copy(msgFor(s))?'Đã sao chép, dán vào nhóm chat nhé':'Trình duyệt chặn sao chép');
+  if(a==='edit'){editId=s.id;att=new Set(s.att);$('#date').value=s.date;['court','sq','sp','other','guests'].forEach(k=>$('#'+k).value=s[k]||'');$('#save').textContent='Cập nhật buổi';$('#cancel').hidden=false;renderForm();$('#form').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(a==='del'&&await del('sessions',s.id))toast('Đã xoá buổi '+fmtD(s.date),()=>put('sessions',s));
+});
+
+/* ---------- leaderboard ---------- */
+function renderBoard(){
+  const p=$('#period').value,now=new Date();
+  const from=p==='month'?ymd(new Date(now.getFullYear(),now.getMonth(),1)):p==='90'?ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-89)):'';
+  const ss=S.sessions.filter(s=>s.date>=from),N=ss.length;
+  const rows=S.members.map(m=>({name:m.name,c:ss.filter(s=>s.att.includes(m.id)).length}));
+  const li=(arr)=>{let r=0,prev=null;return arr.slice(0,5).map((x,i)=>{if(x.c!==prev){r=i+1;prev=x.c}
+    return `<li><span class="rk">${r}</span><span class="nm" title="${esc(x.name)}">${esc(x.name)}</span><span class="bar"><i style="width:${N?x.c/N*100:0}%"></i></span><span class="ct">${x.c}/${N} buổi</span></li>`}).join('')};
+  const none='<li class="note" style="display:block">Chưa có dữ liệu trong khoảng này.</li>';
+  $('#top').innerHTML=rows.length&&N?li([...rows].sort((a,b)=>b.c-a.c||a.name.localeCompare(b.name,'vi'))):none;
+  $('#low').innerHTML=rows.length&&N?li([...rows].sort((a,b)=>a.c-b.c||a.name.localeCompare(b.name,'vi'))):none;
+}
+$('#period').onchange=renderBoard;
+
+/* ---------- members ---------- */
+function renderMembers(){
+  if($('#mwrap').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const ms=S.members.map(m=>{const mine=S.sessions.filter(s=>s.att.includes(m.id));
+    return{...m,c:mine.length,spent:mine.reduce((a,s)=>a+perHead(s),0),owe:mine.filter(s=>!(s.paid||[]).includes(m.id)).reduce((a,s)=>a+perHead(s),0)}}).sort((a,b)=>b.owe-a.owe||byName(a,b));
+  $('#mwrap').innerHTML=ms.length?`<table class="stack"><thead><tr><th>Tên</th><th class="n">Số buổi</th><th class="n">Tổng đã chi</th><th class="n">Còn nợ</th><th></th></tr></thead><tbody>${ms.map(m=>`<tr data-id="${esc(m.id)}"><td><input value="${esc(m.name)}" aria-label="Tên thành viên"></td><td class="n">${m.c}</td><td class="n">${vnd(m.spent)}</td><td class="n ${m.owe?'debt':''}">${vnd(m.owe)}</td><td class="n"><button data-a="del">Xoá</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có thành viên nào.</div>';
+}
+$('#mwrap').addEventListener('change',e=>{
+  const tr=e.target.closest('tr'),m=S.members.find(x=>x.id===tr?.dataset.id);if(!m)return;
+  const name=e.target.value.trim();if(!name||name===m.name){e.target.value=m.name;return}
+  put('members',{...m,name});
+});
+$('#mwrap').addEventListener('focusout',()=>setTimeout(renderMembers,0));
+$('#mwrap').addEventListener('click',async e=>{
+  if(e.target.closest('[data-a]')?.dataset.a!=='del')return;
+  const m=S.members.find(x=>x.id===e.target.closest('tr').dataset.id);
+  if(m&&await del('members',m.id)){att.delete(m.id);toast('Đã xoá '+m.name,()=>put('members',m))}
+});
+
+function render(){renderForm();renderSessions();renderBoard();renderMembers()}
+
+/* ---------- storage: Firebase when configured, else this browser ---------- */
+if(FIREBASE_CONFIG&&window.firebase){
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db=firebase.firestore();
+  $('#mode').textContent='Dữ liệu chung của CLB';
+  const sub=c=>db.collection(c).onSnapshot(snap=>{S[c]=snap.docs.map(x=>({id:x.id,...x.data()}));render()},()=>toast('Không tải được dữ liệu, kiểm tra mạng'));
+  sub('members');sub('sessions');
+  const auth=firebase.auth(),lg=$('#login');lg.hidden=false;
+  lg.onclick=()=>auth.currentUser?auth.signOut():auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>toast('Không đăng nhập được'));
+  auth.onAuthStateChanged(u=>{lg.textContent=u?'Đăng xuất ('+u.email+')':'Đăng nhập để sửa'});
+}else{
+  loadLocal();
+  $('#mode').textContent=FIREBASE_CONFIG?'Không tải được Firebase · chỉ lưu trên máy này':'Chưa cấu hình Firebase · chỉ lưu trên máy này';
+}
+resetForm();render();
+}
+</script>
+</body>
+</html>
