@@ -116,10 +116,13 @@ label{font-size:13px;color:var(--mut);display:grid;gap:5px;font-weight:500}
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;margin-bottom:14px}
 .pd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
 .pd .pav{position:relative}
+.pod{padding-top:34px}
+.crown{position:absolute;left:50%;top:-34px;width:48px;height:38px;margin-left:-24px;z-index:1;transform-origin:50% 100%;animation:crown 2.4s ease-in-out infinite}
+@keyframes crown{0%,100%{transform:rotate(-7deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}50%{transform:translateY(-5px) rotate(7deg);filter:drop-shadow(0 0 10px #ffd65c)}}
 .pd .av{width:64px;height:64px;font-size:24px;box-shadow:0 0 0 3px var(--m),0 8px 18px -6px rgba(0,0,0,.4)}
 .pd.p0 .av{width:82px;height:82px;font-size:30px}
 .medal{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--m);color:#3a2a00;font:700 14px/26px "Barlow Condensed";box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.pd b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd span{font-size:12px;color:var(--mut)}
+.pd b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd>span{font-size:12px;color:var(--mut)}
 .step{width:100%;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,color-mix(in srgb,var(--m) 40%,var(--pan)),color-mix(in srgb,var(--m) 12%,var(--pan)));display:grid;place-items:center;font:700 22px "Barlow Condensed";color:color-mix(in srgb,var(--m) 70%,var(--ink))}
 .p0{--m:var(--gold)}.p0 .step{height:84px}.p1{--m:var(--silver)}.p1 .step{height:58px}.p2{--m:var(--bronze)}.p2 .step{height:40px}
 .lb ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -173,6 +176,11 @@ footer{padding:28px 16px 40px;text-align:center;color:var(--mut);font-size:13px}
     <path d="M22 4l5 36M32 4v36M42 4l-5 36M18 16h28M21 28h22" stroke="#c9d6cf" stroke-width="1.4" fill="none"/>
     <rect x="23" y="38" width="18" height="5" rx="1" fill="#ff6a3d"/>
     <path d="M23 43h18v3a9 9 0 0 1-18 0z" fill="#f4e7cf"/>
+  </symbol>
+  <symbol id="crown" viewBox="0 0 48 38">
+    <path d="M6 30L3 10l11 8L24 4l10 14 11-8-3 20z" fill="#f5b82e" stroke="#b97a08" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="6" y="29" width="36" height="6" rx="2" fill="#ffd65c" stroke="#b97a08" stroke-width="1.5"/>
+    <g fill="#ff6a3d"><circle cx="24" cy="4" r="3"/><circle cx="3.5" cy="10" r="2.5"/><circle cx="44.5" cy="10" r="2.5"/><circle cx="24" cy="23" r="3"/></g>
   </symbol>
 </svg>
 
@@ -229,7 +237,7 @@ footer{padding:28px 16px 40px;text-align:center;color:var(--mut);font-size:13px}
 
 <section class="band" id="xep-hang" style="padding-top:0"><div class="in rv">
   <div class="hd"><h2>Bảng xếp hạng chuyên cần</h2>
-    <select id="period" aria-label="Khoảng thời gian"><option value="month">Tháng này</option><option value="90">3 tháng gần nhất</option><option value="all">Từ trước tới nay</option></select></div>
+    <select id="period" aria-label="Khoảng thời gian"><option value="month">Tháng này</option><option value="90">3 tháng gần nhất</option><option value="all" selected>Từ trước tới nay</option></select></div>
   <div class="duo">
     <div class="lb"><h3>Chăm đi đánh nhất</h3><div id="top"></div></div>
     <div class="lb lazy"><h3>Đi ít nhất</h3><ol id="low"></ol></div>
@@ -430,7 +438,7 @@ function renderBoard(){
   const top=ranked([...rows].sort((a,b)=>b.c-a.c||byName(a.m,b.m))).slice(0,6);
   const pod=top.slice(0,3),order=[1,0,2].filter(i=>pod[i]);
   const row=(x,lazy)=>`<li><span class="rk">${x.r}</span>${av(x.m)}<div><div class="nm">${esc(x.m.name)}<small>${lazy?(x.last?'Lần cuối: '+short(x.last):'<span class="zz">Chưa đi buổi nào</span>'):''}</small></div><div class="bar2"><i style="width:${x.c/N*100}%"></i></div></div><span class="ct">${x.c}/${N}</span></li>`;
-  $('#top').innerHTML=`<div class="pod">${order.map(i=>{const x=pod[i];return `<div class="pd p${i}"><div class="pav">${av(x.m)}<span class="medal">${x.r}</span></div><b title="${esc(x.m.name)}">${esc(x.m.name)}</b><span>${x.c} buổi</span><div class="step">${i===0?'★':''}</div></div>`}).join('')}</div>${top.length>3?`<ol>${top.slice(3).map(x=>row(x)).join('')}</ol>`:''}`;
+  $('#top').innerHTML=`<div class="pod">${order.map(i=>{const x=pod[i];return `<div class="pd p${i}"><div class="pav">${x.r===1?'<svg class="crown" aria-hidden="true"><use href="#crown"/></svg>':''}${av(x.m)}<span class="medal">${x.r}</span></div><b title="${esc(x.m.name)}">${esc(x.m.name)}</b><span>${x.c} buổi</span><div class="step">${i===0?'★':''}</div></div>`}).join('')}</div>${top.length>3?`<ol>${top.slice(3).map(x=>row(x)).join('')}</ol>`:''}`;
   $('#low').innerHTML=ranked([...rows].sort((a,b)=>a.c-b.c||a.last.localeCompare(b.last)||byName(a.m,b.m))).slice(0,5).map(x=>row(x,true)).join('');
 }
 $('#period').onchange=renderBoard;
