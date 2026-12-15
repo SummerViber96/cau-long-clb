@@ -189,6 +189,32 @@ footer{padding:28px 16px 40px;text-align:center;color:var(--mut);font-size:13px}
 .mc.vip{border:2px solid transparent;background:linear-gradient(var(--pan),var(--pan)) padding-box,linear-gradient(135deg,#ffb3e1,#a970ff,#6ec3ff) border-box}
 .mc.vip::before{left:12px;top:10px;color:#d977c4;font-size:14px}
 .adm{min-height:32px;font-size:12px;border-radius:99px;color:var(--mut)}
+/* most / least active nameplates (declared after .vip so they win) */
+.lb li.most,.lb li.low,.pd b.most{position:relative;color:#fff;border-radius:10px;background-size:220% 100%;animation:sheen 5s ease-in-out infinite alternate;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.lb li.most,.lb li.low{padding:8px;margin:0 -9px}
+.lb li.most :is(.rk,.ct,small),.lb li.low :is(.rk,.ct,small){color:#fff}
+.lb li.most,.pd b.most{border:1px solid #ffd65c;background-image:linear-gradient(100deg,#3b2a00 0%,#a9770a 40%,#ffd65c 62%,#a9770a 82%,#3b2a00 100%)}
+.lb li.low{border:1px solid #8fa6c4;background-image:linear-gradient(100deg,#18212c 0%,#34465c 45%,#5f7894 70%,#34465c 85%,#18212c 100%)}
+.lb li.most .av{box-shadow:0 0 0 2px #fff,0 0 0 4px #ffd65c,0 0 14px 4px #ffb300;animation:ring 1.4s ease-in-out infinite}
+.lb li.low .av{filter:grayscale(.7) brightness(.85);animation:nod 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes nod{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg) translateY(2px)}}
+.tg{font-style:normal;font-size:11px;font-weight:600;margin-left:8px;padding:1px 8px;border-radius:99px;background:rgba(0,0,0,.35);vertical-align:2px;white-space:nowrap}
+.sh2{position:absolute;right:56px;top:50%;width:26px;height:26px;margin-top:-13px;transform:rotate(-40deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));animation:hit 1.1s ease-in-out infinite alternate;pointer-events:none}
+@keyframes hit{0%{transform:translate(-34px,12px) rotate(-120deg)}50%{transform:translate(-12px,-9px) rotate(-60deg)}100%{transform:translate(8px,10px) rotate(-10deg)}}
+.zzz{position:absolute;right:76px;top:2px;width:40px;height:36px;pointer-events:none;font-weight:700;color:#fff;text-shadow:0 0 6px #8fb4ff}
+.zzz i{position:absolute;font-style:normal;opacity:0;animation:zz 2.8s ease-in infinite}
+.zzz i:nth-child(1){font-size:15px;animation-delay:0s}.zzz i:nth-child(2){font-size:20px;animation-delay:.9s}.zzz i:nth-child(3){font-size:26px;animation-delay:1.8s}
+@keyframes zz{0%{opacity:0;transform:translate(0,22px)}25%{opacity:1}100%{opacity:0;transform:translate(14px,-4px)}}
+.pd b.most{padding:1px 10px 1px 10px;display:inline-flex;align-items:center;gap:6px}
+.pd b.most .sh2{position:static;flex:none;margin:0;width:16px;height:16px;transform:rotate(-40deg);animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-10deg)}}
+.mc.most .mn,.mc.low .mn{color:#fff;border:1px solid;border-radius:10px;background-size:220% 100%;animation:sheen 5s ease-in-out infinite alternate;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.mc.most .mn{border-color:#ffd65c;background-image:linear-gradient(100deg,#3b2a00 0%,#a9770a 40%,#ffd65c 62%,#a9770a 82%,#3b2a00 100%)}
+.mc.low .mn{border-color:#8fa6c4;background-image:linear-gradient(100deg,#18212c 0%,#34465c 45%,#5f7894 70%,#34465c 85%,#18212c 100%)}
+.mc.most .avu .av{box-shadow:0 0 0 2px #fff,0 0 0 4px #ffd65c,0 0 14px 4px #ffb300;animation:ring 1.4s ease-in-out infinite}
+.mc.low .avu .av{filter:grayscale(.7) brightness(.85);animation:nod 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.mc .tg{margin:0;background:var(--bg);color:var(--mut)}
+.mc .sh2{right:14px;top:56px;margin:0;z-index:2;animation:bob .9s ease-in-out infinite}.mc .zzz{right:6px;top:34px;z-index:2}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fly{display:none}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -282,7 +308,7 @@ footer{padding:28px 16px 40px;text-align:center;color:var(--mut);font-size:13px}
   <p class="note">Chỉ thành viên đã đăng nhập mới đọc và gửi được tin nhắn.</p>
 </div></section>
 
-<footer>CLB Cầu Lông · chia tiền minh bạch, đánh cầu vui vẻ</footer>
+<footer>CLB Cầu Lông · chia tiền minh bạch, đánh cầu vui vẻ<br>Made by vdThu</footer>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" hidden>Hoàn tác</button></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -462,30 +488,39 @@ $('#list').addEventListener('click',async e=>{
 });
 
 /* ---------- leaderboard ---------- */
-function renderBoard(){
+function fromDate(){
   const p=$('#period').value,now=new Date();
-  const from=p==='month'?ymd(new Date(now.getFullYear(),now.getMonth(),1)):p==='90'?ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-89)):'';
+  return p==='month'?ymd(new Date(now.getFullYear(),now.getMonth(),1)):p==='90'?ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-89)):'';
+}
+function extremes(){
+  const from=fromDate(),c=S.members.map(m=>({id:m.id,n:S.sessions.filter(s=>s.date>=from&&s.att.includes(m.id)).length}));
+  const mx=Math.max(...c.map(x=>x.n)),mn=Math.min(...c.map(x=>x.n));
+  return mx===mn?{}:{most:new Set(c.filter(x=>x.n===mx).map(x=>x.id)),low:new Set(c.filter(x=>x.n===mn).map(x=>x.id))};
+}
+function renderBoard(){
+  const from=fromDate();
   const ss=S.sessions.filter(s=>s.date>=from),N=ss.length;
   const rows=S.members.map(m=>({m,c:ss.filter(s=>s.att.includes(m.id)).length,last:S.sessions.filter(s=>s.att.includes(m.id)).reduce((a,s)=>s.date>a?s.date:a,'')}));
   const ranked=arr=>{let r=0,prev=null;return arr.map((x,i)=>{if(x.c!==prev){r=i+1;prev=x.c}return{...x,r}})};
   if(!rows.length||!N){$('#top').innerHTML=$('#low').innerHTML='<div class="empty">Chưa có dữ liệu trong khoảng này.</div>';return}
   const top=ranked([...rows].sort((a,b)=>b.c-a.c||byName(a.m,b.m))).slice(0,6);
   const pod=top.slice(0,3),order=[1,0,2].filter(i=>pod[i]);
-  const row=(x,lazy)=>`<li${x.m.admin?' class="vip"':''}><span class="rk">${x.r}</span>${av(x.m)}<div><div class="nm">${esc(x.m.name)}<small>${lazy?(x.last?'Lần cuối: '+short(x.last):'<span class="zz">Chưa đi buổi nào</span>'):''}</small></div><div class="bar2"><i style="width:${x.c/N*100}%"></i></div></div><span class="ct">${x.c}/${N}</span></li>`;
-  $('#top').innerHTML=`<div class="pod">${order.map(i=>{const x=pod[i];return `<div class="pd p${i}"><div class="pav">${x.r===1?'<svg class="crown" aria-hidden="true"><use href="#crown"/></svg>':''}${av(x.m)}<span class="medal">${x.r}</span></div><b class="${x.m.admin?'vip':''}" title="${esc(x.m.name)}">${esc(x.m.name)}</b><span>${x.c} buổi</span><div class="step">${i===0?'★':''}</div></div>`}).join('')}</div>${top.length>3?`<ol>${top.slice(3).map(x=>row(x)).join('')}</ol>`:''}`;
+  const mx=Math.max(...rows.map(r=>r.c)),spread=mx!==Math.min(...rows.map(r=>r.c)); // when everyone ties there is no most/least
+  const row=(x,lazy)=>`<li class="${[x.m.admin&&'vip',x.r===1&&spread&&(lazy?'low':'most')].filter(Boolean).join(' ')}"><span class="rk">${x.r}</span>${av(x.m)}<div><div class="nm">${esc(x.m.name)}${x.r===1&&spread?`<em class="tg">${lazy?'Ít đi nhất':'Chăm nhất'}</em>`:''}<small>${lazy?(x.last?'Lần cuối: '+short(x.last):'<span class="zz">Chưa đi buổi nào</span>'):''}</small></div><div class="bar2"><i style="width:${x.c/N*100}%"></i></div></div><span class="ct">${x.c}/${N}</span>${x.r===1&&spread?(lazy?'<span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>':'<svg class="sh2" aria-hidden="true"><use href="#sc"/></svg>'):''}</li>`;
+  $('#top').innerHTML=`<div class="pod">${order.map(i=>{const x=pod[i];return `<div class="pd p${i}"><div class="pav">${x.r===1?'<svg class="crown" aria-hidden="true"><use href="#crown"/></svg>':''}${av(x.m)}<span class="medal">${x.r}</span></div><b class="${[x.m.admin&&'vip',x.r===1&&spread&&'most'].filter(Boolean).join(' ')}" title="${esc(x.m.name)}">${esc(x.m.name)}${x.r===1&&spread?'<svg class="sh2" aria-hidden="true"><use href="#sc"/></svg>':''}</b><span>${x.c} buổi</span><div class="step">${i===0?'★':''}</div></div>`}).join('')}</div>${top.length>3?`<ol>${top.slice(3).map(x=>row(x)).join('')}</ol>`:''}`;
   $('#low').innerHTML=ranked([...rows].sort((a,b)=>a.c-b.c||a.last.localeCompare(b.last)||byName(a.m,b.m))).slice(0,5).map(x=>row(x,true)).join('');
 }
-$('#period').onchange=renderBoard;
+$('#period').onchange=()=>{renderBoard();renderMembers()};
 
 /* ---------- members ---------- */
 function renderMembers(){
   const a=document.activeElement;if($('#mg').contains(a)&&a.tagName==='INPUT'&&a.type!=='file')return;
-  const ed=canEdit();
+  const ed=canEdit(),ex=extremes();
   const ms=S.members.map(m=>{const mine=S.sessions.filter(s=>s.att.includes(m.id));
     return{m,c:mine.length,spent:mine.reduce((a,s)=>a+perHead(s),0),owe:mine.filter(s=>!(s.paid||[]).includes(m.id)).reduce((a,s)=>a+perHead(s),0)}}).sort((a,b)=>b.owe-a.owe||byName(a.m,b.m));
-  $('#mg').innerHTML=ms.length?ms.map(({m,c,spent,owe})=>{const pic=ed||m.id===myId;return `<div class="mc${m.admin?' vip':''}" data-id="${esc(m.id)}">
+  $('#mg').innerHTML=ms.length?ms.map(({m,c,spent,owe})=>{const pic=ed||m.id===myId;const ek=ex.most?.has(m.id)?'most':ex.low?.has(m.id)?'low':'';return `<div class="mc${m.admin?' vip':''}${ek?' '+ek:''}" data-id="${esc(m.id)}">${ek==='most'?'<svg class="sh2" aria-hidden="true"><use href="#sc"/></svg>':ek?'<span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>':''}
     <label class="avu" title="${pic?'Đổi ảnh':''}">${av(m)}${pic?`<input type="file" accept="image/*" aria-label="Đổi ảnh ${esc(m.name)}"><span class="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>`:''}</label>
-    <input class="mn" value="${esc(m.name)}" aria-label="Tên thành viên" ${ed?'':'readonly tabindex="-1"'}>
+    <input class="mn" value="${esc(m.name)}" aria-label="Tên thành viên" ${ed?'':'readonly tabindex="-1"'}>${ek?`<span class="tg">${ek==='most'?'Chăm nhất':'Ít đi nhất'}</span>`:''}
     <div class="ms"><span><b>${c}</b> buổi</span><span><b>${vnd(spent)}</b> đã chi</span></div>
     <div class="owe${owe?' debt':''}">${owe?'Còn nợ '+vnd(owe):'Không nợ'}</div>
     ${ed&&owe?`<button type="button" class="done" data-a="paid">✓ Đã nộp đủ</button>`:''}
